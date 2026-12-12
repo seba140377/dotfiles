@@ -71,7 +71,7 @@ EOF
   cat >"$d/config.yml" <<'EOF'
 brews:
   - name: git
-  - name: some/tap/flux-operator
+  - name: some/tap/sometool
   - name: wget
   - name: wezterm
     cask: true
@@ -86,7 +86,7 @@ EOF
   export PU_DOTFILES="$d" PU_NOTIFY="$T/bin/notify" PU_LOG="$T/run.log"
   export PU_PATH_PREFIX="$T/bin" PU_SELF_UPDATE=1 PU_REPORT="$T/report.md"
   export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
-  export STUB_LEAVES="git some/tap/flux-operator wget" STUB_CASKS="wezterm"
+  export STUB_LEAVES="git some/tap/sometool wget" STUB_CASKS="wezterm"
   unset STUB_BREW_FAIL STUB_BREW_OUTDATED STUB_UPGRADE_OUT STUB_LOCK_CHANGE STUB_OUTDATED
   rc=0
 }
@@ -156,10 +156,10 @@ check "bumps: no bump not named" '! report | grep -q "fd "'
 
 # 6. brew drift against config.yml (tap prefix ignored)
 new_case drift
-STUB_LEAVES="git some/tap/flux-operator midnight-commander" STUB_CASKS="wezterm" run
+STUB_LEAVES="git some/tap/sometool midnight-commander" STUB_CASKS="wezterm" run
 check "drift: extra in report" 'report | grep -q "Installiert, aber nicht in config.yml:\*\* midnight-commander\." && report | grep -qF "brew uninstall midnight-commander"'
 check "drift: missing in report" 'report | grep -q "In config.yml, aber nicht installiert:\*\* wget\." && report | grep -qF "./setup.sh --brew"'
-check "drift: tap formula matched" '! report | grep -q "flux-operator"'
+check "drift: tap formula matched" '! report | grep -q "sometool"'
 
 # 7. a failing step: the others still run, exit 1, reported
 new_case fail

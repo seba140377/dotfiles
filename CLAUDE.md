@@ -34,7 +34,7 @@ Files in `stow/zsh/.config/zsh/`:
 - `.zshrc`: history, shell options, `mise activate`, `compinit`, then sources modular scripts from `$ZDOTDIR/zshrc.d/` and runs `welcome-banner.sh`. `VERBOSE` and `BANNER` flags at the top control startup output.
 - `completions/`: Checked-in completion files for `mise` and `zellij` (built-in generation doesn't work; regenerate manually after upgrading those tools — see comments in `enable.mise.zsh` / `enable.zellij.zsh`)
 
-Scripts renamed to `*.zsh_disabled` are not loaded (currently: flux, flux-operator, helm, homelab-cli, kubectl). Rename back to `.zsh` to enable.
+Scripts renamed to `*.zsh_disabled` are not loaded (currently: helm, homelab-cli, kubectl). Rename back to `.zsh` to enable.
 
 Plugins are managed without a plugin manager by `enable.plugins.zsh`: `_zplugin_load <owner> <repo>` shallow-clones into `$ZDOTDIR/plugins/` on first use; `zplugin-update` pulls all of them. Loaded: zsh-autosuggestions, zsh-history-substring-search, zsh-vi-mode, fast-syntax-highlighting.
 

@@ -7,8 +7,6 @@ brews:
   - name: dos2unix
   - name: figlet
   - name: bfg
-  - name: controlplaneio-fluxcd/tap/flux-operator-mcp
-  - name: controlplaneio-fluxcd/tap/flux-operator
   - name: gnupg
   - name: watch
   - name: gnu-tar
