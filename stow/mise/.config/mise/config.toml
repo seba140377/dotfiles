@@ -32,6 +32,7 @@ fd = "10.5"
 ripgrep = "15.2"
 yt-dlp = { version = "2026.10", rename_exe = "yt-dlp" }
 ffmpeg = "9.0"
+uv = "0.12.23"
 
 [settings]
 experimental = true
