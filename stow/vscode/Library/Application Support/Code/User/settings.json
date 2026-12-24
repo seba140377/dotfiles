@@ -24,6 +24,8 @@
     "remote.autoForwardPortsSource": "hybrid",
     "editor.unicodeHighlight.nonBasicASCII": false,
     "git.autofetch": true,
+    "git.autofetchPeriod": 600,
+    "git.autoRepositoryDetection": "subFolders",
     "workbench.editorAssociations": {
         "*.copilotmd": "vscode.markdown.preview.editor",
         "*.jar": "default",
@@ -115,7 +117,7 @@
     "notes.notesLocation": "/Users/seba/notes",
     "mise.configureExtensionsAutomatically": false,
     "chat.viewSessions.orientation": "stacked",
-    "git.detectWorktrees": true,
+    "git.detectWorktrees": false,
     "yaml.disableSchemaDetection": [
         "**/.github/workflows/*.yml",
         "**/.github/workflows/*.yaml",
