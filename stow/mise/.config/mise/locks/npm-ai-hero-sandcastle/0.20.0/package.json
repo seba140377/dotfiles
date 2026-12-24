@@ -1,0 +1,7 @@
+{
+  "name": "mise-npm-install",
+  "private": true,
+  "dependencies": {
+    "@ai-hero/sandcastle": "0.20.0"
+  }
+}

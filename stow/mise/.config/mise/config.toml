@@ -33,6 +33,8 @@ yt-dlp = { version = "2026.10", rename_exe = "yt-dlp" }
 ffmpeg = "9.0"
 uv = "0.12.23"
 "npm:@baruchiro/paperless-mcp" = "2.3"
+# CLI only (init, docker build-image); a repo using it also needs the library in .sandcastle/package.json
+"npm:@ai-hero/sandcastle" = "0.20"
 
 [settings]
 experimental = true
