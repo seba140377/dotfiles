@@ -243,6 +243,53 @@ configure_claude_statusline() {
     "$SETTINGS.bak" > "$SETTINGS.tmp" && mv "$SETTINGS.tmp" "$SETTINGS"
 }
 
+# Registers the MCP servers from config.yml in user scope (~/.claude.json), so they
+# are available in every project
+# - Each command runs as 'sh -c <command>'; it must not contain secrets
+# - No-op if a server is already registered with the same command; a changed
+#   command replaces the registration; servers not in config.yml are left alone
+configure_claude_mcp_servers() {
+  CLAUDE="$HOME/.local/bin/claude"
+  CLAUDE_JSON="$HOME/.claude.json"
+
+  echo ""
+  echo "🔸 Configuring Claude Code MCP servers..."
+
+  if [ ! -x "$CLAUDE" ]; then
+    echo "   Claude Code not found at $CLAUDE. Run ./setup.sh --custom first."
+    return 1
+  fi
+
+  MCP_COUNT=$(yq '.claude.mcp_servers // [] | length' "$CONFIG_FILE")
+  failed=0
+
+  for ((i = 0; i < MCP_COUNT; i++)); do
+    name=$(yq -r ".claude.mcp_servers[$i].name" "$CONFIG_FILE")
+    command=$(yq -r ".claude.mcp_servers[$i].command" "$CONFIG_FILE")
+
+    state=$(jq -r --arg name "$name" --arg cmd "$command" '.mcpServers[$name]
+      | if . == null then "missing"
+        elif .command == "sh" and .args == ["-c", $cmd] then "current"
+        else "changed" end' "$CLAUDE_JSON" 2> /dev/null)
+
+    if [ "$state" = "current" ]; then
+      echo "   MCP server already configured: $name"
+      continue
+    fi
+
+    echo "   Configuring MCP server: $name ..."
+    if [ "$state" = "changed" ]; then
+      "$CLAUDE" mcp remove --scope user "$name" > /dev/null || { failed=$((failed + 1)); continue; }
+    fi
+    "$CLAUDE" mcp add --scope user "$name" -- sh -c "$command" > /dev/null || failed=$((failed + 1))
+  done
+
+  if [ "$failed" -gt 0 ]; then
+    echo "   ❌ $failed MCP server(s) could not be configured — check the errors above and config.yml"
+    return 1
+  fi
+}
+
 # Adds the permissions.deny rules from config.yml to Claude Code's settings
 # - Only touches .permissions.deny; existing rules are kept (union)
 # - Backs up settings.json before changing it; no-op if all rules are present
@@ -362,7 +409,9 @@ if [ "$1" = "--claude" ]; then
   plugins_status=$?
   configure_claude_statusline
   configure_claude_permissions
-  [ "$plugins_status" -ne 0 ] && exit 1
+  configure_claude_mcp_servers
+  mcp_status=$?
+  [ "$plugins_status" -ne 0 ] || [ "$mcp_status" -ne 0 ] && exit 1
   echo ""
   echo "✅ Claude Code installed successfully!"
   exit 0
@@ -376,6 +425,7 @@ install_mise_tools
 install_claude_plugins || setup_failed=1
 configure_claude_statusline
 configure_claude_permissions
+configure_claude_mcp_servers || setup_failed=1
 install_global_npm_packages
 install_global_pip_packages
 stow_dotfiles

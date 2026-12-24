@@ -32,6 +32,7 @@ ripgrep = "15.2"
 yt-dlp = { version = "2026.10", rename_exe = "yt-dlp" }
 ffmpeg = "9.0"
 uv = "0.12.23"
+"npm:@baruchiro/paperless-mcp" = "2.3"
 
 [settings]
 experimental = true
@@ -41,3 +42,6 @@ lockfile_platforms = ["macos-arm64"]
 [env]
 SOPS_AGE_RECIPIENTS = "age1595c6n7r3zu0aql8qeehlulds6g4cvavmphsyauk9uddks5hpuzqcg7c4u"
 SOPS_AGE_KEY_FILE = "{{env.HOME}}/.config/mise/age.txt"
+# User-wide secrets, SOPS-encrypted and local only (never in this public repo).
+# mise skips the file while it doesn't exist. Edit: cd ~/.config/mise && mise run secrets:edit
+_.file = { path = "{{env.HOME}}/.config/mise/.creds.env.yaml", redact = true }

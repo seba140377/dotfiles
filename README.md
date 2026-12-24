@@ -73,7 +73,7 @@ cd ~/projects/seba140377/src/dotfiles
 1. Install Homebrew and mise (if missing), plus `yq` and `gum`
 2. Ask for your name and email (stored in `~/.user_details`)
 3. Install Homebrew formulas/casks, custom tools and mise tools
-4. Add Claude Code plugin marketplaces, install plugins, configure the statusline and permission deny rules
+4. Add Claude Code plugin marketplaces, install plugins, configure the statusline, permission deny rules and MCP servers
 5. Install global npm packages (into every installed mise Node version, and via `~/.default-npm-packages` into every future one) and pip packages
 6. Stow all dotfiles and write `~/.gitconfig.local`
 
@@ -91,7 +91,7 @@ Run a single step instead of the full setup (always from the repo root):
 ./setup.sh --mise      # mise tools
 ./setup.sh --npm       # Global npm packages
 ./setup.sh --pip       # Global pip packages
-./setup.sh --claude    # Claude Code marketplaces, plugins, statusline and permissions (requires Claude Code)
+./setup.sh --claude    # Claude Code marketplaces, plugins, statusline, permissions and MCP servers (requires Claude Code)
 ```
 
 Manual stow operations (run from the repo root; `.stowrc` sets `--dir=stow --target=~`):
@@ -162,6 +162,20 @@ Stowed to `~/.config/mise/tasks/` and available everywhere via `mise run <task>`
 
 SOPS uses the age key at `~/.config/mise/age.txt` (configured in `stow/mise/.config/mise/config.toml`).
 
+### User-Wide Secrets
+
+mise loads `~/.config/mise/.creds.env.yaml` (SOPS-encrypted) into the environment of every shell and task. The file exists only locally and never belongs in this public repo. Create or edit it, one `NAME: value` per line:
+
+```bash
+cd ~/.config/mise && mise run secrets:edit
+```
+
+| Variable | Used by |
+| --- | --- |
+| `PAPERLESS_URL`, `PAPERLESS_API_KEY` | `paperless` MCP server in Claude Code |
+
+While the file exists, mise masks its values in task output and runs tasks without a terminal; interactive tasks need `#MISE raw=true`.
+
 ## Adding Things
 
 | What | How |
@@ -171,6 +185,7 @@ SOPS uses the age key at `~/.config/mise/age.txt` (configured in `stow/mise/.con
 | Custom tool | Create an idempotent `custom/install_<name>.sh`, add `<name>` to `custom` |
 | Stow package | Create `stow/<name>/<path-from-home>/…`, add to `stows` → `stow <name>` |
 | Claude plugin | Add to `claude.marketplaces` / `claude.plugins` → `./setup.sh --claude` |
+| Claude MCP server | Add to `claude.mcp_servers` (user scope, `command` runs in `sh`), secrets to `~/.config/mise/.creds.env.yaml` → `./setup.sh --claude` |
 | Claude permission rule | Add to `claude.permissions.deny` → `./setup.sh --claude` |
 
 Commits run [pre-commit](https://pre-commit.com) hooks (gitleaks, end-of-file-fixer, trailing-whitespace).

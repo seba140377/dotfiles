@@ -667,6 +667,15 @@ specifiers = ["26.13"]
 checksum = "sha256:aec2514ea1ceb2ba52455e9ec65986f6749a06dd759e5db2a72e6889668c9735"
 url = "https://nodejs.org/dist/v26.13.1/node-v26.13.1-darwin-arm64.tar.gz"
 
+[[tools."npm:@baruchiro/paperless-mcp"]]
+version = "2.3.1"
+aube = { path = "locks/npm-baruchiro-paperless-mcp/2.3.1", digest = "sha256:61118bab7bc3c3d32b856ae819714f4a0db0c7aad62cbe1b2e017d9a41117be2" }
+backend = "npm:@baruchiro/paperless-mcp"
+specifiers = ["2.3"]
+
+[tools."npm:@baruchiro/paperless-mcp".provenance]
+repository = "github.com/baruchiro/paperless-mcp"
+
 [[tools.pre-commit]]
 version = "4.7.0"
 backend = "aqua:pre-commit/pre-commit"
