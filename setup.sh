@@ -328,7 +328,7 @@ stow_dotfiles() {
 
   for stow in $STOWS; do
     echo "   Stowing: $stow ..."
-    stow -d "$STOW_DIR" -t "$HOME" "$stow"
+    stow -d "$STOW_DIR" -t "$HOME" --ignore='\.DS_Store' "$stow"
     # stow -d "$STOW_DIR" -t "$HOME" "$stow" --adopt
   done
 }
