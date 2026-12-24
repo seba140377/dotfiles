@@ -40,6 +40,23 @@ _vscode_ws_write() {
   printf '%s' "$out" >"$file"
 }
 
+# jq: `is($p; $base)` is true for a folder entry whose path is $p. VS Code
+# rewrites absolute paths to ones relative to the workspace file's folder
+# ($base) when it saves the file, so compare them resolved.
+# shellcheck disable=SC2016 # $p, $base and $s are jq variables
+_VSCODE_WS_JQ='
+  def abs($base): (if startswith("/") then . else $base + "/" + . end)
+    | reduce split("/")[] as $s ([];
+        if $s == "" or $s == "." then . elif $s == ".." then .[:-1] else . + [$s] end)
+    | "/" + join("/");
+  def is($p; $base): (.path // "") as $path | $path != "" and ($path | abs($base)) == $p;'
+
+# _vscode_ws_has <ws_file> <dir>: whether dir is a root folder of the workspace.
+_vscode_ws_has() {
+  jq -e --arg p "$2" --arg base "$(cd "$(dirname "$1")" && pwd -P)" \
+    "$_VSCODE_WS_JQ any(.folders[]; is(\$p; \$base))" "$1" >/dev/null 2>&1
+}
+
 # vscode_ws_add <main_root>: adds <main_root>.worktrees as a root folder,
 # named after the folder, unless it is in the workspace already.
 vscode_ws_add() {
@@ -47,7 +64,7 @@ vscode_ws_add() {
   file=$(vscode_ws_file "$1")
   [[ -n $file ]] || return 0
   dir="$1.worktrees"
-  jq -e --arg p "$dir" 'any(.folders[]; .path == $p)' "$file" >/dev/null 2>&1 && return 0
+  _vscode_ws_has "$file" "$dir" && return 0
   _vscode_ws_write "$file" --arg p "$dir" --arg n "$(basename "$dir")" \
     '.folders += [{name: $n, path: $p}]'
   ui_ok "Added $(basename "$dir") to $file"
@@ -63,7 +80,8 @@ vscode_ws_remove() {
   while read -r wt; do
     if [[ $wt == "$dir"/* && $wt != "$2" ]]; then return 0; fi
   done < <(git -C "$1" worktree list --porcelain | sed -n 's/^worktree //p')
-  jq -e --arg p "$dir" 'any(.folders[]; .path == $p)' "$file" >/dev/null 2>&1 || return 0
-  _vscode_ws_write "$file" --arg p "$dir" '.folders |= map(select(.path != $p))'
+  _vscode_ws_has "$file" "$dir" || return 0
+  _vscode_ws_write "$file" --arg p "$dir" --arg base "$(cd "$(dirname "$file")" && pwd -P)" \
+    "$_VSCODE_WS_JQ .folders |= map(select(is(\$p; \$base) | not))"
   ui_ok "Removed $(basename "$dir") from $file"
 }
