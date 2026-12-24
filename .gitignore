@@ -1,2 +1,5 @@
 /.claude
 .tokensave
+# Local secrets, in case stow links ~/.config/mise as a whole directory
+/stow/mise/.config/mise/.creds.env.yaml
+/stow/mise/.config/mise/age.txt

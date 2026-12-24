@@ -1,0 +1,7 @@
+{
+  "name": "mise-npm-install",
+  "private": true,
+  "dependencies": {
+    "@baruchiro/paperless-mcp": "2.3.1"
+  }
+}

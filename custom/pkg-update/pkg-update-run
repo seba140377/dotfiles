@@ -6,7 +6,8 @@
 #   pins (so patch versions only), lock, prune
 #   Reports new minor/major versions (pins are raised by hand) and drift
 #   between the installed brew packages and `brews` in config.yml, then commits
-#   a changed stow/mise/.config/mise/mise.lock in the dotfiles repo (no push).
+#   a changed stow/mise/.config/mise/mise.lock, with the dependency locks of
+#   npm tools in locks/ next to it, in the dotfiles repo (no push).
 # Exit: 0 ok, 1 a step failed (the others still run).
 # Overridable for tests: PU_DOTFILES PU_NOTIFY PU_LOG PU_PATH_PREFIX
 #   PU_SELF_UPDATE (0 skips `mise self-update`)
@@ -21,6 +22,8 @@ PU_REPORT="${PU_REPORT:-$HOME/Library/Logs/pkg-update-report.md}"
 KEEP_RUNS=30
 LOCK_REL=stow/mise/.config/mise/mise.lock
 TOML_REL=stow/mise/.config/mise/config.toml
+# Dependency locks of npm: tools, one directory per version, referenced by mise.lock
+LOCKS_REL=stow/mise/.config/mise/locks
 
 # launchd starts without a login shell
 PATH="${PU_PATH_PREFIX:+$PU_PATH_PREFIX:}$HOME/.local/bin:$HOME/.local/share/mise/shims:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
@@ -78,7 +81,7 @@ can_commit() {
     echo "dotfiles auf Branch $branch, nicht main"
     return 1
   fi
-  if [ -n "$(git -C "$PU_DOTFILES" status --porcelain -- "$LOCK_REL" "$TOML_REL")" ]; then
+  if [ -n "$(git -C "$PU_DOTFILES" status --porcelain -- "$LOCK_REL" "$LOCKS_REL" "$TOML_REL")" ]; then
     echo "eigene Änderungen an der mise-Config"
     return 1
   fi
@@ -148,7 +151,13 @@ if ! git -C "$PU_DOTFILES" diff --quiet -- "$LOCK_REL"; then
   if [ "$commit_ok" = 1 ]; then
     msg="chore(mise): update global tools to the latest patch versions"
     [ -z "$changes" ] || msg=$(printf '%s\n\n%s\n' "$msg" "$changes")
-    if git -C "$PU_DOTFILES" commit -q -m "$msg" -- "$LOCK_REL" >>"$PU_LOG" 2>&1; then
+    lock_paths=("$LOCK_REL")
+    # A new version is a new, untracked directory; the old one may be gone
+    if [ -n "$(git -C "$PU_DOTFILES" status --porcelain -- "$LOCKS_REL")" ]; then
+      lock_paths+=("$LOCKS_REL")
+    fi
+    if git -C "$PU_DOTFILES" add -A -- "${lock_paths[@]}" >>"$PU_LOG" 2>&1 &&
+      git -C "$PU_DOTFILES" commit -q -m "$msg" -- "${lock_paths[@]}" >>"$PU_LOG" 2>&1; then
       commit=$(git -C "$PU_DOTFILES" rev-parse --short HEAD)
       log "commit $commit"
     else
@@ -185,7 +194,7 @@ write_report() {
     todo=1
     echo "- **Die Lockdatei ist aktualisiert, aber nicht committet** ($commit_reason)."
     echo "  Bring den dotfiles-Checkout auf \`main\` ohne eigene Änderungen an der mise-Config und committe dann:"
-    echo "  \`git -C $PU_DOTFILES commit -m \"chore(mise): update global tools to the latest patch versions\" -- $LOCK_REL\`"
+    echo "  \`git -C $PU_DOTFILES add -A -- $LOCK_REL $LOCKS_REL && git -C $PU_DOTFILES commit -m \"chore(mise): update global tools to the latest patch versions\" -- $LOCK_REL $LOCKS_REL\`"
   fi
   if [ -n "$bumps" ]; then
     todo=1
@@ -193,7 +202,7 @@ write_report() {
     while read -r tool from _ to; do
       echo "  - $tool $from → $to: \`cd ~ && mise upgrade --bump $tool && mise lock --global\`"
     done <<<"$bumps"
-    echo "  - Commit: \`git -C $PU_DOTFILES commit -m \"chore(mise): raise pins\" -- $TOML_REL $LOCK_REL\`"
+    echo "  - Commit: \`git -C $PU_DOTFILES add -A -- $TOML_REL $LOCK_REL $LOCKS_REL && git -C $PU_DOTFILES commit -m \"chore(mise): raise pins\" -- $TOML_REL $LOCK_REL $LOCKS_REL\`"
   fi
   if [ -n "$brew_extra" ]; then
     todo=1

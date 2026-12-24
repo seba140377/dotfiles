@@ -49,6 +49,12 @@ claude:
     - claude-obsidian@agricidaniel-claude-obsidian
     - mattpocock-skills@mattpocock
     - sflabio-skills@sflabio
+  # User-scope MCP servers (all projects), registered in ~/.claude.json. The command
+  # runs in sh; secrets come from ~/.config/mise/.creds.env.yaml via mise, never from here.
+  mcp_servers:
+    # Needs PAPERLESS_URL and PAPERLESS_API_KEY. -C "$HOME": always the global tools
+    - name: paperless
+      command: exec "$HOME/.local/bin/mise" -C "$HOME" exec -- paperless-mcp
   # Permission rules merged into permissions.deny of ~/.claude/settings.json
   # Google and Slack connectors stay read-only: all write tools are blocked
   permissions:
@@ -103,6 +109,21 @@ claude:
       - mcp__claude_ai_Slack__slack_update_canvas
       - mcp__claude_ai_Slack__slack_update_list
       - mcp__claude_ai_Slack__slack_update_list_record
+      # Paperless: read and write, but nothing that can delete (bulk edits and mail rules can)
+      - mcp__paperless__bulk_edit_correspondents
+      - mcp__paperless__bulk_edit_custom_fields
+      - mcp__paperless__bulk_edit_document_types
+      - mcp__paperless__bulk_edit_documents
+      - mcp__paperless__bulk_edit_tags
+      - mcp__paperless__create_mail_rule
+      - mcp__paperless__delete_correspondent
+      - mcp__paperless__delete_custom_field
+      - mcp__paperless__delete_document_note
+      - mcp__paperless__delete_document_type
+      - mcp__paperless__delete_mail_rule
+      - mcp__paperless__delete_tag
+      - mcp__paperless__process_mail_account
+      - mcp__paperless__update_mail_rule
 stows:
   - atuin
   - zsh

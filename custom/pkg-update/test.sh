@@ -61,6 +61,12 @@ case "$1" in
   upgrade)
     printf '%s\n' "${STUB_UPGRADE_OUT:-}"
     [ "${STUB_LOCK_CHANGE:-0}" != 1 ] || echo "# changed" >>"$STUB_LOCK"
+    if [ "${STUB_LOCKS_CHANGE:-0}" = 1 ]; then
+      locks="$(dirname "$STUB_LOCK")/locks/npm-x"
+      rm -r "$locks/1.0.0"
+      mkdir -p "$locks/1.0.1"
+      echo new >"$locks/1.0.1/aube-lock.yaml"
+    fi
     ;;
   outdated) printf '%s\n' "${STUB_OUTDATED:-{\}}" ;;
 esac
@@ -87,7 +93,7 @@ EOF
   export PU_PATH_PREFIX="$T/bin" PU_SELF_UPDATE=1 PU_REPORT="$T/report.md"
   export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
   export STUB_LEAVES="git some/tap/sometool wget" STUB_CASKS="wezterm"
-  unset STUB_BREW_FAIL STUB_BREW_OUTDATED STUB_UPGRADE_OUT STUB_LOCK_CHANGE STUB_OUTDATED
+  unset STUB_BREW_FAIL STUB_BREW_OUTDATED STUB_UPGRADE_OUT STUB_LOCK_CHANGE STUB_LOCKS_CHANGE STUB_OUTDATED
   rc=0
 }
 
@@ -117,6 +123,18 @@ check "commit: click opens the report" '[ "$(cat "$T/notify-target.txt")" = "$PU
 check "commit: report lists upgrades" 'report | grep -q "^- brew: wget, git$" && report | grep -q "^  - python 3.14.8 → 3.14.10$" && report | grep -q "^- Commit in den dotfiles: "'
 check "commit: report nothing to do" 'report | grep -q "^Nichts zu tun\.$"'
 check "commit: brew and mise steps ran" 'grep -q "^brew upgrade$" "$T/calls.txt" && grep -q "^mise self-update -y$" "$T/calls.txt" && grep -q "^mise lock --global$" "$T/calls.txt" && grep -q "^mise prune -y$" "$T/calls.txt"'
+
+# 1b. an npm tool's dependency locks move to a new version directory
+new_case npm-locks
+locks=stow/mise/.config/mise/locks/npm-x
+mkdir -p "$T/dotfiles/$locks/1.0.0"
+echo old >"$T/dotfiles/$locks/1.0.0/aube-lock.yaml"
+git -C "$T/dotfiles" add -A
+git -C "$T/dotfiles" commit -q -m locks
+STUB_LOCK_CHANGE=1 STUB_LOCKS_CHANGE=1 STUB_UPGRADE_OUT="$UPGRADED" run
+check "npm-locks: exit 0, one new commit" '[ "$rc" = 0 ] && [ "$(commits)" = 3 ]'
+check "npm-locks: new directory committed, old one removed" '[ "$(git -C "$T/dotfiles" ls-tree -r --name-only HEAD "$locks")" = "$locks/1.0.1/aube-lock.yaml" ]'
+check "npm-locks: checkout clean" '[ -z "$(git -C "$T/dotfiles" status --porcelain)" ]'
 
 # 2. lockfile unchanged: no commit
 new_case unchanged
