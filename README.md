@@ -30,7 +30,7 @@ Personal macOS dotfiles, managed declaratively with [GNU Stow](https://www.gnu.o
 | Dev runtimes | mise, Node 26.13, Python 3.14, pre-commit, gitleaks |
 | Kubernetes | kubectl, kubectx/kubens, helm, kustomize, kubeconform, k9s, Headlamp |
 | Secrets | sops, age, vault, gnupg |
-| Other | OrbStack, GitHub CLI, glab, restic, [Claude Code](https://claude.com/claude-code) + plugins |
+| Other | OrbStack, GitHub CLI, glab, restic, [Claude Code](https://claude.com/claude-code) + plugins, [Sandcastle](https://www.aihero.dev/sandcastle) CLI |
 
 See [`config.yml`](config.yml) (Homebrew, custom, npm, Claude) and [`stow/mise/.config/mise/config.toml`](stow/mise/.config/mise/config.toml) (mise tools) for the authoritative lists.
 
