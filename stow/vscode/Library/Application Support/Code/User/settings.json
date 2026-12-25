@@ -114,7 +114,7 @@
     "chat.mcp.gallery.enabled": true,
     "chat.mcp.autostart": "never",
     "editor.accessibilitySupport": "off",
-    "notes.notesLocation": "/Users/seba/notes",
+    "notes.notesLocation": "/Users/seba/projects/sflabio/.prompts",
     "mise.configureExtensionsAutomatically": false,
     "chat.viewSessions.orientation": "stacked",
     "git.detectWorktrees": false,
